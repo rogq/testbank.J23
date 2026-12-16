@@ -39,6 +39,7 @@ header p.s{margin:10px 0 0;max-width:56ch;color:var(--mut)}
     <div><p class="k">Diesel Hydrotreater · Operator Competency</p>
     <h1>DHT Competency Quiz</h1></div>
     <div class="toolbar"><button class="mbtn" id="editbtn" hidden>Admin</button><button class="mbtn" id="backbtn" hidden>Exit admin (visitor view)</button></div>
+    <img class="logo" src="logo.png" alt="Saudi Aramco">
   </div>
 </header>
 
@@ -384,6 +385,7 @@ $('retry').onclick = () => start(shuffle(log.filter(r => !r.ok).map(r => DATA.fi
 $('again').onclick = () => { showView('setup'); drawSetup(); };
 
 function showView(v){
+  document.body.dataset.view = v;
   ['setup', 'quiz', 'result', 'manage'].forEach(id => $(id).hidden = id !== v);
   $('editbtn').hidden = !canEdit || v === 'manage';
   $('backbtn').hidden = v !== 'manage';
@@ -536,5 +538,46 @@ drawSetup();
 }
 
 </script>
+<style>
+/* Phone layout: no outer frame, compact header, quiz fits one screen */
+@media (max-width:600px){
+  body{padding:0}
+  .frame{border:0!important;min-height:100svh}
+  header .wrap{padding:12px 16px 10px}
+  header p.k{font-size:12px;margin:0 0 2px}
+  header h1{font-size:22px}
+  header::after{height:4px}
+  main.wrap{padding:14px 16px 24px}
+  body[data-view=quiz] header p.k{display:none}
+  body[data-view=quiz] header .wrap{padding:10px 16px 8px}
+  body[data-view=quiz] header h1{font-size:18px}
+  .top{margin-bottom:6px;gap:10px}
+  .prog{margin-bottom:14px}
+  .qt{font-size:19px;line-height:1.25;margin-bottom:14px}
+  .opts{gap:6px}
+  .opt{padding:9px 12px;min-height:44px;font-size:15px;line-height:1.35}
+  .fb{margin-top:10px;font-size:15px}
+  .nav{margin-top:12px}
+  .nav .btn{min-height:44px;padding:10px 20px;font-size:16px}
+  .hero{min-height:38svh}
+}
+@media (max-width:600px) and (max-height:620px){
+  body[data-view=quiz] header{display:none}
+  .qt{font-size:17px;margin-bottom:10px}
+  .opt{padding:7px 12px;min-height:40px;font-size:14px}
+  .prog{margin-bottom:10px}
+}
+/* Logo top right */
+header .wrap{display:flex;align-items:center;gap:12px 16px}
+header .wrap>div:first-child{flex:1}
+header .logo{height:40px;width:auto;flex:none;order:3}
+@media (max-width:600px){header .wrap{gap:10px}header .logo{height:24px}header h1{font-size:20px!important}header p.k{font-size:11px!important}body[data-view=quiz] header .logo{height:20px}body[data-view=quiz] header h1{font-size:17px!important}}
+/* No dark border: soft card on larger screens, plain page on phones */
+.frame{border:0!important}
+@media (min-width:601px){
+  html,body{background:#f3f5f7!important}
+  .frame{border-radius:14px;overflow:hidden;box-shadow:0 1px 3px rgba(0,32,91,.08),0 8px 30px rgba(0,32,91,.08)}
+}
+</style>
 </body>
 </html>
