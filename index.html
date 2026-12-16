@@ -63,11 +63,24 @@ main{padding-block:26px 60px}
 </style>
 <main class="wrap">
 <section id="setup" class="panel">
+  <style>
+  .hero{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:12px;min-height:42svh;padding:10px 0 26px;margin-bottom:22px;border-bottom:1px solid var(--line)}
+  .hero .btn.big{font-size:22px;padding:18px 54px;min-height:64px;border-radius:10px;width:min(100%,340px)}
+  .hero .sum{margin:0;color:var(--mut);font-size:15px}
+  .hero .sum b{color:var(--navy,#00205b)}
+  .hero .more{margin:0;font-size:14px;color:var(--mut)}
+  </style>
+  <div class="hero">
+    <button class="btn big" id="start">Start quiz</button>
+    <p class="sum" id="sum"></p>
+    <span class="best" id="best"></span>
+    <p class="more">Or pick a bank and length below &darr;</p>
+  </div>
   <p class="lbl">Question bank</p>
   <div class="banks" id="banks"></div>
   <p class="lbl">Number of questions</p>
   <div class="lens" id="lens"></div>
-  <div class="go"><button class="btn" id="start">Start quiz</button><span class="best" id="best"></span></div>
+  <div class="go"><button class="btn" id="start2">Start quiz</button></div>
 </section>
 
 <style>
@@ -295,7 +308,10 @@ function drawSetup(){
   $('lens').innerHTML = LENS.map(n => `<button class="len" data-n="${n}" aria-pressed="${n===len}">${n ? n + ' questions' : 'All ' + count(bank)}</button>`).join('');
   const best = store.get('dhtq-best-' + bank);
   $('best').textContent = best != null ? `Your best score in this bank: ${best}%` : '';
-  $('start').disabled = count(bank) === 0;
+  $('start').disabled = $('start2').disabled = count(bank) === 0;
+  const bname = bank === 'all' ? 'All banks' : bn(bank);
+  const n = len ? Math.min(len, count(bank)) : count(bank);
+  $('sum').innerHTML = `<b>${esc(bname)}</b> · ${n} questions`;
 }
 $('banks').onclick = e => { const b = e.target.closest('.bank'); if(!b) return; bank = b.dataset.k; store.set('dhtq-bank', bank); drawSetup(); };
 $('lens').onclick = e => { const b = e.target.closest('.len'); if(!b) return; len = +b.dataset.n; store.set('dhtq-len', len); drawSetup(); };
@@ -313,6 +329,7 @@ $('start').onclick = () => {
   const pool = shuffle(bank === 'all' ? DATA : DATA.filter(q => q.s === bank));
   start(len ? pool.slice(0, len) : pool);
 };
+$('start2').onclick = () => $('start').onclick();
 function show(){
   const q = qs[i]; answered = false;
   const c = bc(q.s);
