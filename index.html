@@ -36,7 +36,7 @@ header p.s{margin:10px 0 0;max-width:56ch;color:var(--mut)}
 <header>
   <div class="bar"></div>
   <div class="wrap">
-    <div><p class="k">Diesel Hydrotreater · Operator Competency</p>
+    <div><p class="k"><span class="k1">J23 Diesel Hydrotreaters Unit</span><span class="ksep"> · </span><span class="k2">Competency Test</span></p>
     <h1>DHT Competency Quiz</h1></div>
     <div class="toolbar"><button class="mbtn" id="editbtn" hidden>Admin</button><button class="mbtn" id="backbtn" hidden>Exit admin (visitor view)</button></div>
     <img class="logo" src="logo.png" alt="Saudi Aramco">
@@ -572,6 +572,8 @@ header .wrap{display:flex;align-items:center;gap:12px 16px}
 header .wrap>div:first-child{flex:1}
 header .logo{height:40px;width:auto;flex:none;order:3}
 @media (max-width:600px){header .wrap{gap:10px}header .logo{height:24px}header h1{font-size:20px!important}header p.k{font-size:11px!important}body[data-view=quiz] header .logo{height:20px}body[data-view=quiz] header h1{font-size:17px!important}}
+@media (max-width:600px){header .wrap{position:relative}header .logo{position:absolute;right:16px;bottom:12px}header p.k{white-space:nowrap;font-size:11px!important;letter-spacing:-.1px}}
+@media (max-width:360px){header h1{font-size:17px!important}header .logo{height:20px}}
 /* No dark border: soft card on larger screens, plain page on phones */
 .frame{border:0!important}
 @media (min-width:601px){
