@@ -79,13 +79,14 @@ main{padding-block:26px 60px}
     <button class="btn big" id="start">Start Quiz</button>
     <span class="best" id="best"></span>
     <p class="more">Or choose a bank and length below &darr;</p>
-<div class="tools"><button class="dl" id="dl" type="button" aria-label="Download all questions as a PDF">Download <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v8m0 0l-3.5-3.5M8 10l3.5-3.5M3 13.5h10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"/></svg></button></div>
+
   </div>
-  <p class="lbl">Question Bank</p>
+  <p class="lbl">Custom Quiz: Question Bank</p>
   <div class="banks" id="banks"></div>
   <p class="lbl">Number of Questions</p>
   <div class="lens" id="lens"></div>
   <div class="go"><button class="btn" id="start2">Start Custom Quiz</button></div>
+  <div class="dlrow"><button class="dllink" id="dl" type="button" aria-label="Download the complete question bank as a PDF"><svg width="11" height="11" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v8m0 0l-3.5-3.5M8 10l3.5-3.5M3 13.5h10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"/></svg>Download The Complete Question Bank</button></div>
 </section>
 
 <style>
@@ -294,7 +295,8 @@ const store = {get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){re
 let DATA = SEED.slice(), BANKLIST = SEED_BANKS.slice();
 let BC = {}, BN = {};
 let db = null, canEdit = false, live = false;
-let bank = store.get('dhtq-bank') || 'all', len = store.get('dhtq-len') ?? 20;
+let bank = store.get('dhtq-bank') || 'all', len = store.get('dhtq-len') ?? 20, runKey = 'quick';
+const QUICK = 20;
 let qs = [], i = 0, right = 0, answered = false, log = [];
 
 const byN = (a, b) => (a.s > b.s ? 1 : a.s < b.s ? -1 : (a.n || 0) - (b.n || 0));
@@ -312,12 +314,11 @@ function drawSetup(){
   if(bank !== 'all' && !BN[bank]) bank = 'all';
   $('banks').innerHTML = allBanks().map(b => `<button class="bank" style="--c:${b.k === 'all' ? '#0b4ea2' : bc(b.k)}" data-k="${esc(b.k)}" aria-pressed="${b.k===bank}"><i><em>${count(b.k)}</em>questions</i><b>${esc(b.name)}</b><span>${esc(b.sub)}</span></button>`).join('');
   $('lens').innerHTML = LENS.map(n => `<button class="len" data-n="${n}" aria-pressed="${n===len}">${n ? n : 'All ' + count(bank)}</button>`).join('');
-  const best = store.get('dhtq-best-' + bank);
-  $('best').textContent = best != null ? `Your best score in this bank: ${best}%` : '';
-  $('start').disabled = $('start2').disabled = count(bank) === 0;
-  const bname = bank === 'all' ? 'All Banks' : bn(bank);
-  const n = len ? Math.min(len, count(bank)) : count(bank);
-  $('sum').innerHTML = `<b>${esc(bname)}</b> · ${n} questions`;
+  const best = store.get('dhtq-best-quick');
+  $('best').textContent = best != null ? `Your best quick quiz score: ${best}%` : '';
+  $('start').disabled = DATA.length === 0;
+  $('start2').disabled = count(bank) === 0;
+  $('sum').innerHTML = `<b>All Banks</b> · ${Math.min(QUICK, DATA.length)} questions`;
 }
 $('banks').onclick = e => { const b = e.target.closest('.bank'); if(!b) return; bank = b.dataset.k; store.set('dhtq-bank', bank); drawSetup(); };
 $('lens').onclick = e => { const b = e.target.closest('.len'); if(!b) return; len = +b.dataset.n; store.set('dhtq-len', len); drawSetup(); };
@@ -331,11 +332,13 @@ function start(list){
   showView('quiz');
   show(); window.scrollTo({top: 0, behavior: 'smooth'});
 }
-$('start').onclick = () => {
+/* Start Quiz = quick quiz, always all banks, 20 questions. Start Custom Quiz = the student's own choice. */
+$('start').onclick = () => { runKey = 'quick'; start(shuffle(DATA).slice(0, QUICK)); };
+$('start2').onclick = () => {
+  runKey = bank;
   const pool = shuffle(bank === 'all' ? DATA : DATA.filter(q => q.s === bank));
   start(len ? pool.slice(0, len) : pool);
 };
-$('start2').onclick = () => $('start').onclick();
 /* ---------- light / dark switch ---------- */
 {
   const mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
@@ -347,10 +350,10 @@ $('start2').onclick = () => $('start').onclick();
 }
 
 function loadScript(src){ return new Promise((ok, no) => { if(window.jspdf) return ok(); const t = document.createElement('script'); t.src = src; t.onload = ok; t.onerror = no; document.head.appendChild(t); }); }
-function loadLogo(){ return new Promise(ok => { const im = new Image(); im.onload = () => { try { const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; const g = c.getContext('2d'); g.drawImage(im, 0, 0); const px = g.getImageData(0, 0, c.width, c.height), d = px.data; for(let k = 0; k < d.length; k += 4){ if(d[k+3] < 128){ d[k+3] = 0; continue; } const v = Math.min(d[k], d[k+1], d[k+2]) > 200 ? 255 : 0; d[k] = d[k+1] = d[k+2] = v; d[k+3] = 255; } g.putImageData(px, 0, 0); ok({data: c.toDataURL('image/png'), r: im.naturalWidth / im.naturalHeight}); } catch(e){ ok(null); } }; im.onerror = () => ok(null); im.src = 'logo.png'; }); }
+function loadLogo(){ return new Promise(ok => { const im = new Image(); im.onload = () => { try { const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; c.getContext('2d').drawImage(im, 0, 0); ok({data: c.toDataURL('image/png'), r: im.naturalWidth / im.naturalHeight}); } catch(e){ ok(null); } }; im.onerror = () => ok(null); im.src = 'logo-bw.png'; }); }
 $('dl').onclick = async () => {
-  const btn = $('dl'), label = btn.firstChild.textContent;
-  btn.disabled = true; btn.firstChild.textContent = 'Preparing… ';
+  const btn = $('dl');
+  btn.disabled = true; btn.classList.add('busy');
   try {
     await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
     const logo = await loadLogo();
@@ -432,7 +435,7 @@ $('dl').onclick = async () => {
   } catch(e) {
     alert('Sorry, the download could not be prepared. Please check your internet connection and try again.');
   } finally {
-    btn.disabled = false; btn.firstChild.textContent = label;
+    btn.disabled = false; btn.classList.remove('busy');
   }
 };
 
@@ -476,7 +479,7 @@ function finish(){
   $('rpct').textContent = pct + '%'; $('rfrac').textContent = `${right} of ${total}`;
   $('rhead').textContent = pct >= 90 ? 'Excellent, Test Ready' : pct >= 80 ? 'Strong Result' : pct >= 60 ? 'Getting There' : 'Keep Drilling';
   $('rsub').textContent = pct >= 80 ? 'Review the few you missed below, then try a longer round.' : 'Go through the questions below, then retry just the ones you missed.';
-  const prev = store.get('dhtq-best-' + bank); if(prev == null || pct > prev) store.set('dhtq-best-' + bank, pct);
+  const prev = store.get('dhtq-best-' + runKey); if(prev == null || pct > prev) store.set('dhtq-best-' + runKey, pct);
   const by = {}; log.forEach(r => { const b = by[r.q.s] ||= {t: 0, r: 0}; b.t++; if(r.ok) b.r++; });
   $('rbars').innerHTML = Object.keys(by).map(s => { const p = Math.round(by[s].r / by[s].t * 100);
     return `<div class="brow" style="--c:${bc(s)}"><span>${esc(bn(s))}</span><div class="t"><div style="width:${p}%"></div></div><span class="v">${by[s].r}/${by[s].t}</span></div>`; }).join('');
@@ -824,6 +827,15 @@ header p.k{color:#9aa3ad!important}
   :root:not([data-theme=light]) .tgl .knob{left:22px;background:#9fc0ff;color:#0f1620}
   :root:not([data-theme=light]) .tgl .moon{display:block}:root:not([data-theme=light]) .tgl .sun{display:none}
 }
+.go .dlicon{width:38px;min-height:38px!important;height:38px;padding:0!important;justify-content:center;align-self:stretch;flex:none}
+.go{align-items:stretch;gap:8px}
+.dl.busy{opacity:.5;cursor:progress}
+.dlrow{display:flex;justify-content:center;margin-top:12px}
+.dllink{display:inline-flex;align-items:center;gap:6px;background:none;border:0;padding:4px 2px;font:inherit;font-size:12px;font-weight:600;color:#00205b;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.dllink:hover{color:#2f5fb8}
+.dllink.busy{opacity:.5;cursor:progress}
+:root[data-theme=dark] .dllink{color:#9fc0ff}
+@media (prefers-color-scheme: dark){:root:not([data-theme=light]) .dllink{color:#9fc0ff}}
 </style>
 </body>
 </html>
